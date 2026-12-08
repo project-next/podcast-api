@@ -25,9 +25,6 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-  mvc:
-    pathmatch:
-      matching-strategy: ant-path-matcher # fixes spring-fox error on spring-boot >= v2.6
   threads.virtual.enabled: true
 
 server:
