@@ -31,7 +31,7 @@ plugins {
 
 
 group = "com.rtomyj.next"
-version = "1.8.11"
+version = "1.8.12"
 java.sourceCompatibility = JavaVersion.VERSION_25
 
 
