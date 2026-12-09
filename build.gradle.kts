@@ -11,7 +11,7 @@ val snakeYamlVersion = "2.7"
 val postgresqlVersion = "42.7.15"
 val slf4jVersion = "2.0.20"
 val log4jVersion = "2.26.1"
-val jCacheVersion = "7.4.17.Final"
+val jCacheVersion = "7.4.18.Final"
 val ehCacheVersion = "3.12.0"
 
 val archivesBaseName = "podcast-api"
