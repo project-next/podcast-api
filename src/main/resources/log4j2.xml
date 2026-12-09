@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	XML config (instead of JSON/YAML) so Log4j2 does not need jackson-databind 2.x to parse it.
+	JSON logs use JsonTemplateLayout (log4j-layout-template-json), which has no Jackson dependency.
+-->
+<Configuration>
+	<Properties>
+		<Property name="log-path">logs</Property>
+	</Properties>
+
+	<Appenders>
+		<Console name="STD_Out">
+			<PatternLayout disableAnsi="false"
+				pattern="%highlight{%level:} %highlight{%m} • MDC[reqIp=%X{reqIp}, reqPath=%X{reqPath}, reqUUID=%X{reqUUID}, clientID=%X{clientID}, userAgent=%X{userAgent}] • %l • %d{MM/dd/yyyy HH:mm:ss.SS} %n"/>
+		</Console>
+
+		<Console name="STD_Out_Simple">
+			<PatternLayout disableAnsi="false" pattern="%highlight{%level:} %highlight{%m} • %l • %d{MM/dd/yyyy HH:mm:ss.SS} %n"/>
+		</Console>
+
+		<Console name="STD_Out_JSON">
+			<!-- JsonLayout.json mimics the legacy JSONLayout output (contextMap holds MDC fields) -->
+			<JsonTemplateLayout eventTemplateUri="classpath:JsonLayout.json">
+				<!-- legacy JSONLayout had stacktraceAsString=true -->
+				<EventTemplateAdditionalField key="thrown" format="JSON"
+					value='{"message":{"$resolver":"exception","field":"message"},"name":{"$resolver":"exception","field":"className"},"extendedStackTrace":{"$resolver":"exception","field":"stackTrace","stackTrace":{"stringified":true}}}'/>
+				<!-- .SSS keeps millisecond precision (legacy ${date:} used SimpleDateFormat, where .SS printed 3 digits) -->
+				<EventTemplateAdditionalField key="timestamp" format="JSON"
+					value='{"$resolver":"timestamp","pattern":{"format":"MM/dd/yyyy HH:mm:ss.SSS"}}'/>
+			</JsonTemplateLayout>
+		</Console>
+	</Appenders>
+
+	<Loggers>
+		<Logger name="com.rtomyj.podcast" additivity="false" level="${env:LOG_LEVEL:-INFO}">
+			<AppenderRef ref="STD_Out_JSON" level="INFO"/>
+		</Logger>
+
+		<Root level="INFO">
+			<AppenderRef ref="STD_Out_JSON"/>
+		</Root>
+	</Loggers>
+</Configuration>

@@ -5,13 +5,12 @@ import org.springframework.boot.gradle.tasks.bundling.BootJar
 val romeToolsVersion = "2.1.0"
 val springBootVersion = "4.2.0"
 val jettyHttp2Version = "12.1.16"
-val jacksonKotlinVersion = "2.23.0"
 val jackson3Version = "3.3.0"
-val jacksonCoreVersion = "2.23.0"
-val jacksonAnnotationsVersion = "2.21"
+val jacksonAnnotationsVersion = "2.23"
 val snakeYamlVersion = "2.7"
 val postgresqlVersion = "42.7.15"
 val slf4jVersion = "2.0.20"
+val log4jVersion = "2.26.1"
 val jCacheVersion = "7.4.17.Final"
 val ehCacheVersion = "3.12.0"
 
@@ -40,6 +39,8 @@ repositories {
     mavenCentral()
 }
 
+extra["jackson-bom.version"] = jackson3Version
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web:$springBootVersion")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa:$springBootVersion")
@@ -53,8 +54,6 @@ dependencies {
 
     implementation("org.slf4j:slf4j-api:$slf4jVersion")
 
-    implementation("com.fasterxml.jackson.core:jackson-core:$jacksonCoreVersion")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:$jacksonKotlinVersion")
     implementation("tools.jackson.module:jackson-module-kotlin:$jackson3Version")
     implementation("org.yaml:snakeyaml:$snakeYamlVersion")
 
@@ -62,6 +61,7 @@ dependencies {
     implementation("com.rometools:rome-modules:$romeToolsVersion")
 
     runtimeOnly("org.springframework.boot:spring-boot-starter-log4j2:${springBootVersion}")
+    runtimeOnly("org.apache.logging.log4j:log4j-layout-template-json:$log4jVersion")
     runtimeOnly("org.postgresql:postgresql:$postgresqlVersion")
 
     // below are needed for Hibernate L2 caching - https://www.baeldung.com/hibernate-second-level-cache
@@ -72,12 +72,8 @@ dependencies {
 configurations {
     all {
         resolutionStrategy.eachDependency {
-            if (this.requested.group == ("com.fasterxml.jackson.core")) {
-                if (this.requested.name == ("jackson-annotations")) {
-                    this.useVersion(jacksonAnnotationsVersion)
-                } else {
-                    this.useVersion(jacksonCoreVersion)
-                }
+            if (this.requested.group == "com.fasterxml.jackson.core" && this.requested.name == "jackson-annotations") {
+                this.useVersion(jacksonAnnotationsVersion)
             }
         }
     }
